@@ -1,0 +1,9 @@
+[
+  {
+    "uid": "urn:uuid:7d3c1e2a-5b4f-4c8e-9a1d-2f6e8b0c4a91",
+    "updateDate": "2026-12-17T23:20:00.0Z",
+    "titleText": "Morning Briefing",
+    "mainText": "Good morning. Your briefing is set up and working. Soon this is where you'll hear today's goals, how they move you toward your five-year goals, and updates on your inbox and stocks.",
+    "redirectionUrl": "https://github.com/ablante-fesseha/alexa-briefing"
+  }
+]
