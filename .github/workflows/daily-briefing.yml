@@ -1,0 +1,40 @@
+name: Daily briefing
+
+on:
+  schedule:
+    # 10:00 and 10:40 UTC = 5:00/5:40 AM EST (6:00/6:40 AM EDT); the second run is a backup in case GitHub delays the first.
+    - cron: "0 10 * * *"
+    - cron: "40 10 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-briefing
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Decrypt plan
+        env:
+          PLAN_KEY: ${{ secrets.PLAN_KEY }}
+        run: |
+          if [ -z "$PLAN_KEY" ]; then echo "PLAN_KEY secret is missing"; exit 1; fi
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in plan.json.enc -out "$RUNNER_TEMP/plan.json" -pass env:PLAN_KEY
+      - name: Build today's briefing
+        run: python generate.py "$RUNNER_TEMP/plan.json"
+      - name: Publish
+        run: |
+          rm -f "$RUNNER_TEMP/plan.json"
+          git config user.name "briefing-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add briefing.json
+          git diff --cached --quiet || git commit -m "Briefing for $(TZ=America/New_York date +%F)"
+          git push
