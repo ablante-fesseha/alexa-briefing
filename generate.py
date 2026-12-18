@@ -3,7 +3,7 @@
 Usage: python generate.py PLAN_JSON [YYYY-MM-DD]
 """
 import json, re, sys, urllib.request, uuid
-from datetime import datetime, date
+from datetime import datetime, date, timedelta
 from zoneinfo import ZoneInfo
 
 TZ = ZoneInfo("America/New_York")
@@ -106,7 +106,12 @@ def build(plan, today):
 
 def main():
     plan = json.load(open(sys.argv[1], encoding="utf-8"))
-    today = date.fromisoformat(sys.argv[2]) if len(sys.argv) > 2 else datetime.now(TZ).date()
+    if len(sys.argv) > 2:
+        today = date.fromisoformat(sys.argv[2])
+    else:
+        now_local = datetime.now(TZ)
+        # A run after 6 PM builds the next morning's briefing.
+        today = (now_local + timedelta(days=1)).date() if now_local.hour >= 18 else now_local.date()
     text = build(plan, today)
     now = datetime.now(ZoneInfo("UTC")).strftime("%Y-%m-%dT%H:%M:%S.0Z")
     feed = [{
