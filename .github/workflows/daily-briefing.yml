@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: daily-briefing
@@ -28,13 +29,21 @@ jobs:
         run: |
           if [ -z "$PLAN_KEY" ]; then echo "PLAN_KEY secret is missing"; exit 1; fi
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in plan.json.enc -out "$RUNNER_TEMP/plan.json" -pass env:PLAN_KEY
+      - name: Read yesterday's check-offs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python progress.py collect
       - name: Build today's briefing
         run: python generate.py "$RUNNER_TEMP/plan.json"
+      - name: Open today's check-off
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python progress.py issue
       - name: Publish
         run: |
           rm -f "$RUNNER_TEMP/plan.json"
           git config user.name "briefing-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add briefing.json
+          git add briefing.json progress.json
           git diff --cached --quiet || git commit -m "Briefing for $(TZ=America/New_York date +%F)"
           git push

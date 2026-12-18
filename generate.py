@@ -2,7 +2,7 @@
 
 Usage: python generate.py PLAN_JSON [YYYY-MM-DD]
 """
-import json, re, sys, urllib.request, uuid
+import json, os, re, sys, urllib.request, uuid
 from datetime import datetime, date, timedelta
 from zoneinfo import ZoneInfo
 
@@ -57,12 +57,15 @@ def weather():
         return "The weather forecast isn't available this morning."
 
 
-def build(plan, today):
+def build(plan, today, progress_line=""):
     key = today.isoformat()
     day = plan["days"].get(key)
     dow = today.strftime("%A")
     when = f"{dow}, {today.strftime('%B')} {ordinal(today.day)}"
     parts = [f"Good morning. It's {when}.", weather()]
+    if progress_line:
+        parts.append(progress_line)
+    build.items = None
     if not day:
         parts.append("There's no plan entry for today, so pick one small step toward your goals.")
         return " ".join(parts)
@@ -94,6 +97,8 @@ def build(plan, today):
     if year:
         parts.append(f"That builds toward this year's target, to {year}, and your five-year goal of {plan.get('five_year')}.")
     sec = clean(day["secondary"], plan)
+    build.items = {"date": key, "main": sentence(main), "secondary": sentence(sec),
+                   "habit": sentence(clean(day["cue"], plan))}
     if sec:
         parts.append(f"If you have time: {lower_first(sec)}.")
     cue = clean(day["cue"], plan)
@@ -112,7 +117,13 @@ def main():
         now_local = datetime.now(TZ)
         # A run after 6 PM builds the next morning's briefing.
         today = (now_local + timedelta(days=1)).date() if now_local.hour >= 18 else now_local.date()
-    text = build(plan, today)
+    progress_line = ""
+    if os.path.exists("progress_summary.txt"):
+        progress_line = open("progress_summary.txt", encoding="utf-8").read().strip()
+    text = build(plan, today, progress_line)
+    if build.items:
+        with open("today_items.json", "w", encoding="utf-8") as f:
+            json.dump(build.items, f, ensure_ascii=False)
     now = datetime.now(ZoneInfo("UTC")).strftime("%Y-%m-%dT%H:%M:%S.0Z")
     feed = [{
         "uid": f"urn:uuid:{uuid.uuid5(uuid.NAMESPACE_URL, 'alexa-briefing-' + today.isoformat())}",
