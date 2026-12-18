@@ -1,0 +1,52 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "morning coach",
+      "intents": [
+        {"name": "AMAZON.CancelIntent", "samples": []},
+        {"name": "AMAZON.HelpIntent", "samples": []},
+        {"name": "AMAZON.StopIntent", "samples": []},
+        {"name": "AMAZON.NavigateHomeIntent", "samples": []},
+        {"name": "AMAZON.FallbackIntent", "samples": []},
+        {
+          "name": "CompleteIntent",
+          "slots": [{"name": "item", "type": "CHECKOFF_ITEM"}],
+          "samples": [
+            "I finished my {item}",
+            "I finished {item}",
+            "I did my {item}",
+            "I did {item}",
+            "I completed my {item}",
+            "I'm done with my {item}",
+            "check off my {item}",
+            "check off {item}",
+            "mark my {item} done",
+            "mark {item} complete",
+            "{item} is done",
+            "done with {item}"
+          ]
+        },
+        {
+          "name": "AllDoneIntent",
+          "slots": [],
+          "samples": ["I finished everything", "I did everything", "check off everything", "all done", "I finished all my goals"]
+        },
+        {
+          "name": "StatusIntent",
+          "slots": [],
+          "samples": ["what's left", "what is left", "what do I have left", "how am I doing", "what's my progress", "what did I finish today"]
+        }
+      ],
+      "types": [
+        {
+          "name": "CHECKOFF_ITEM",
+          "values": [
+            {"id": "main", "name": {"value": "main task", "synonyms": ["main goal", "main mission", "big task", "top task", "main one", "goal"]}},
+            {"id": "secondary", "name": {"value": "extra task", "synonyms": ["secondary task", "second task", "bonus task", "extra goal", "if you have time task", "extra"]}},
+            {"id": "habit", "name": {"value": "health task", "synonyms": ["health and spirit", "habit", "health goal", "faith task", "wellness task", "health"]}}
+          ]
+        }
+      ]
+    }
+  }
+}
