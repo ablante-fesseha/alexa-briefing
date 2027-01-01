@@ -63,5 +63,10 @@
   "main": false,
   "secondary": false,
   "habit": false
+ },
+ "2026-12-31": {
+  "main": false,
+  "secondary": false,
+  "habit": false
  }
 }
