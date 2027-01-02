@@ -68,5 +68,10 @@
   "main": false,
   "secondary": false,
   "habit": false
+ },
+ "2027-01-01": {
+  "main": false,
+  "secondary": false,
+  "habit": false
  }
 }
